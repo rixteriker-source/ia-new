@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart Backpack AI</title>
+<style>
+body { margin:0; overflow:hidden; font-family:Arial; background:#000; }
+#ui { position:absolute; top:10px; left:10px; z-index:10; }
+input { padding:8px; width:320px; }
+button { padding:8px; }
+#chat { color:white; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<div id="ui">
+<input id="text" placeholder="type anything...">
+<button onclick="brain()">Send</button>
+<div id="chat"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<script>
+
+// 🌍 WORLD
+let scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111111);
+
+let camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+camera.position.set(0,2,6);
+
+let renderer = new THREE.WebGLRenderer();
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// 💡 LIGHT
+let light = new THREE.PointLight(0xffffff, 1);
+light.position.set(5,5,5);
+scene.add(light);
+
+// 🤖 BACKPACK
+let npc = new THREE.Mesh(
+  new THREE.BoxGeometry(1,1.5,0.5),
+  new THREE.MeshStandardMaterial({color:0x3366ff})
+);
+scene.add(npc);
+
+// 🌍 CREATE OBJECT
+function spawn(color){
+  let obj = new THREE.Mesh(
+    new THREE.BoxGeometry(),
+    new THREE.MeshStandardMaterial({color})
+  );
+
+  obj.position.set(
+    (Math.random()-0.5)*6,
+    0,
+    (Math.random()-0.5)*6
+  );
+
+  scene.add(obj);
+}
+
+// 🧠 SMART DETECTOR (CLAVE)
+function brain(){
+
+  let t = document.getElementById("text").value.toLowerCase();
+  let reply = "";
+
+  // 🔍 FLEXIBLE DETECTION
+  let words = t.split(" ");
+
+  let hasCreate = t.includes("create") || t.includes("make") || t.includes("build");
+  let hasHome = t.includes("home") || t.includes("house") || t.includes("hogar");
+  let hasAngel = t.includes("angel");
+
+  // 🏠 CREATE HOME (even broken text like yours)
+  if(hasCreate && hasHome){
+
+    for(let i=0;i<3;i++){
+      spawn(0x888888);
+    }
+
+    reply = "🏠 I understood: creating a home for you.";
+  }
+
+  // 😇 ANGEL MODE
+  else if(hasAngel){
+    npc.material.color.set(0xffffff);
+    npc.material.emissive = new THREE.Color(0x444444);
+
+    reply = "✨ I have transformed into Angel form.";
+  }
+
+  // ⚒ CREATE ANYTHING
+  else if(hasCreate){
+    spawn(0xff0000);
+    reply = "⚒ I created something.";
+  }
+
+  // 🚶 MOVE
+  else if(t.includes("move")){
+    npc.position.x += (Math.random()-0.5)*2;
+    reply = "🚶 Moving...";
+  }
+
+  // 🤔 UNKNOWN BUT TRY TO UNDERSTAND
+  else {
+    reply = "🤔 I tried to understand your words...";
+  }
+
+  document.getElementById("chat").innerHTML +=
+  "<p><b>You:</b> "+t+"</p><p><b>AI:</b> "+reply+"</p>";
+
+  document.getElementById("text").value = "";
+}
+
+// 🎬 LOOP
+function animate(){
+  requestAnimationFrame(animate);
+  renderer.render(scene,camera);
+}
+animate();
+
+</script>
+
+</body>
+</html>
